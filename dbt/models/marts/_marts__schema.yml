@@ -1,0 +1,116 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar + settlement period dimension — 48 half-hours per standard day."
+    columns:
+      - name: date_period_key
+        tests: [not_null, unique]
+      - name: calendar_date
+        tests: [not_null]
+      - name: settlement_period
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 50
+      - name: peak_period_flag
+        tests:
+          - accepted_values:
+              values: ['peak', 'off_peak']
+      - name: season
+        tests:
+          - accepted_values:
+              values: ['winter', 'shoulder', 'summer']
+
+  - name: dim_fuel_type
+    description: "BMRS fuel type reference with low-carbon classification."
+    columns:
+      - name: fuel_type_key
+        tests: [not_null, unique]
+      - name: fuel_type_code
+        tests: [not_null, unique]
+      - name: energy_category
+        tests:
+          - accepted_values:
+              values: ['renewable', 'fossil', 'nuclear', 'storage', 'interconnector', 'other', 'unknown']
+
+  - name: dim_region
+    description: "GB electricity regions — national plus 14 DNO regions."
+    columns:
+      - name: region_id
+        tests: [not_null, unique]
+
+  - name: fct_generation_mix
+    description: "Half-hourly generation by fuel type. Grain: settlement_date × period × fuel_type."
+    columns:
+      - name: generation_mix_key
+        tests: [not_null, unique]
+      - name: settlement_date
+        tests: [not_null]
+      - name: settlement_period
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 50
+      - name: fuel_type
+        tests: [not_null]
+      - name: date_period_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_period_key
+      - name: fuel_type_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_fuel_type')
+              field: fuel_type_key
+
+  - name: fct_demand
+    description: "Half-hourly national demand + interconnector flows."
+    columns:
+      - name: demand_key
+        tests: [not_null, unique]
+      - name: settlement_date
+        tests: [not_null]
+      - name: settlement_period
+        tests: [not_null]
+      - name: nd_mw
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 70000   # GB peak demand record is ~62 GW
+              config:
+                severity: warn    # NULL rows exist for recent provisional data
+      - name: date_period_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_period_key
+
+  - name: fct_carbon_intensity
+    description: "Half-hourly carbon intensity per region."
+    columns:
+      - name: carbon_intensity_key
+        tests: [not_null, unique]
+      - name: fetch_date
+        tests: [not_null]
+      - name: settlement_period
+        tests: [not_null]
+      - name: intensity_actual_gco2
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 600
+              config:
+                severity: warn
+      - name: intensity_index
+        tests:
+          - accepted_values:
+              values: ['very low', 'low', 'moderate', 'high', 'very high']
+              config:
+                severity: warn

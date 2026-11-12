@@ -1,0 +1,55 @@
+version: 2
+
+sources:
+  - name: ukgrid_raw
+    database: UKGRID_DB
+    schema: RAW
+    description: "Raw tables loaded by COPY INTO from internal stage."
+    freshness:
+      warn_after: {count: 2, period: day}
+      error_after: {count: 7, period: day}
+    loaded_at_field: _loaded_at
+
+    tables:
+      - name: raw_generation_mix
+        description: "Half-hourly metered generation by fuel type — National Grid ESO BMRS"
+        loaded_at_field: _loaded_at
+        columns:
+          - name: settlement_date
+            tests: [not_null]
+          - name: settlement_period
+            tests:
+              - not_null
+              - dbt_utils.accepted_range:
+                  min_value: 1
+                  max_value: 50
+          - name: fuel_type
+            tests: [not_null]
+          - name: generation_mw
+            description: "Can be negative for pumped storage and interconnectors — that's correct"
+
+      - name: raw_demand
+        description: "Half-hourly national demand + interconnector flows — National Grid ESO"
+        loaded_at_field: _loaded_at
+        columns:
+          - name: settlement_date
+            tests: [not_null]
+          - name: settlement_period
+            tests: [not_null]
+          - name: nd_mw
+            description: "National Demand — may be NULL for recent provisional data"
+
+      - name: raw_carbon_intensity
+        description: "Carbon Intensity API responses — stored as VARIANT, parsed in staging"
+        loaded_at_field: _loaded_at
+        columns:
+          - name: fetch_date
+            tests: [not_null]
+          - name: response_payload
+            tests: [not_null]
+
+      - name: raw_fuel_type_ref
+        description: "BMRS fuel type code reference — loaded once from bundled CSV"
+        columns:
+          - name: fuel_type_code
+            tests: [not_null, unique]

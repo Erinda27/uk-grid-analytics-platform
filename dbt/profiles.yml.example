@@ -1,0 +1,24 @@
+uk_grid_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: FR_UKGRID_TRANSFORMER
+      database: UKGRID_DB
+      warehouse: UKGRID_TRANSFORM_WH
+      schema: STAGING       # overridden per model by generate_schema_name macro
+      threads: 4
+      client_session_keep_alive: false
+    ci:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: FR_UKGRID_TRANSFORMER
+      database: UKGRID_DB
+      warehouse: UKGRID_TRANSFORM_WH
+      schema: "STAGING_CI_{{ env_var('GITHUB_RUN_ID', 'local') }}"
+      threads: 4

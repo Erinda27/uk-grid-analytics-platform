@@ -1,0 +1,33 @@
+name: 'uk_grid_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'uk_grid_analytics'
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  uk_grid_analytics:
+    staging:
+      +materialized: view
+      +schema: STAGING
+    intermediate:
+      +materialized: view
+      +schema: INTERMEDIATE
+    marts:
+      +materialized: table
+      +schema: MARTS
+      +post-hook:
+        - "GRANT SELECT ON {{ this }} TO ROLE AR_UKGRID_ANALYST_READ"
+        - "GRANT SELECT ON {{ this }} TO ROLE AR_UKGRID_TRADING_READ"
+
+snapshots:
+  uk_grid_analytics:
+    +target_schema: MARTS
+    +post-hook: "GRANT SELECT ON {{ this }} TO ROLE AR_UKGRID_ANALYST_READ"

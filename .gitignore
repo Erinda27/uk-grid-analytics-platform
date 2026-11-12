@@ -1,0 +1,24 @@
+# Environment
+.env
+*.pem
+*.p8
+
+# dbt
+dbt/profiles.yml
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Data files — not committed (too large, re-downloadable from public sources)
+data/*.csv
+data/*.json
+data/carbon_intensity/
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.DS_Store

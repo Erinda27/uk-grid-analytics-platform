@@ -1,0 +1,50 @@
+name: dbt CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dbt/**'
+      - 'scripts/**'
+
+env:
+  SNOWFLAKE_ACCOUNT:   ${{ secrets.SNOWFLAKE_ACCOUNT }}
+  SNOWFLAKE_USER:      ${{ secrets.SNOWFLAKE_USER }}
+  SNOWFLAKE_PASSWORD:  ${{ secrets.SNOWFLAKE_PASSWORD }}
+  DBT_TARGET:          ci
+
+jobs:
+  dbt-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          cd dbt && dbt deps
+
+      - name: Copy profiles
+        run: cp dbt/profiles.yml.example ~/.dbt/profiles.yml
+
+      - name: dbt compile
+        run: cd dbt && dbt compile --target ci --vars "{run_id: ${{ github.run_id }}}"
+
+      - name: dbt build (excluding Dynamic Table)
+        run: |
+          cd dbt && dbt build \
+            --target ci \
+            --vars "{run_id: ${{ github.run_id }}}" \
+            --exclude mart_renewable_dashboard
+
+      - name: Cleanup CI schema
+        if: always()
+        run: |
+          cd dbt && dbt run-operation drop_schema \
+            --target ci \
+            --args "{schema_name: STAGING_CI_${{ github.run_id }}}"
