@@ -46,5 +46,8 @@ jobs:
                 schema: placeholder
           EOF
 
+      - name: dbt deps (install packages)
+        run: cd dbt && dbt deps --profiles-dir ~/.dbt
+
       - name: dbt parse (validate project structure, models, macros)
         run: cd dbt && dbt parse --profiles-dir ~/.dbt
