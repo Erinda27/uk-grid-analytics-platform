@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p ~/.dbt
           cat > ~/.dbt/profiles.yml << 'EOF'
-          uk_grid:
+          uk_grid_analytics:
             target: dev
             outputs:
               dev:
