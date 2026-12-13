@@ -1,5 +1,8 @@
 # UK Grid Analytics Platform
 
+[![dbt compile](https://github.com/Erinda27/uk-grid-analytics-platform/actions/workflows/dbt_compile.yml/badge.svg)](https://github.com/Erinda27/uk-grid-analytics-platform/actions/workflows/dbt_compile.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 The last coal-fired power station in Great Britain closed in September 2024. That was a 142-year chapter ending. The electricity grid that replaced it — 60%+ renewable on a good wind day — generates half-hourly settlement data that tells the story of that transition in precise, measurable terms.
 
 This project is a production-grade Snowflake ELT pipeline built on entirely public data: National Grid ESO's historic generation and demand CSVs, and the Carbon Intensity API. No proprietary data, no scraping, no access agreements — just the raw numbers that the grid operator publishes because the market depends on them.

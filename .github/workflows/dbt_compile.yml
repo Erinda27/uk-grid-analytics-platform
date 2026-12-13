@@ -1,0 +1,50 @@
+name: dbt compile
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: dbt-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dbt-compile:
+    name: Validate dbt project
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dbt
+        run: pip install dbt-core
+
+      - name: Create placeholder profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << 'EOF'
+          uk_grid:
+            target: dev
+            outputs:
+              dev:
+                type: snowflake
+                account: placeholder
+                user: placeholder
+                password: placeholder
+                role: placeholder
+                database: placeholder
+                warehouse: placeholder
+                schema: placeholder
+          EOF
+
+      - name: dbt parse (validate project structure, models, macros)
+        run: cd dbt && dbt parse --profiles-dir ~/.dbt
